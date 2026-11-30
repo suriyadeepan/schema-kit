@@ -108,6 +108,7 @@ def build_dataset(
             config_path=config.config_path,
             postgres_version=postgres_version,
             model=config.description.model,
+            reasoning_effort=config.description.reasoning_effort,
             base_url_host=descriptions.get("base_url_host", ""),
             prompt_version=descriptions.get("prompt_version", ""),
             database_schema=config.database_schema,

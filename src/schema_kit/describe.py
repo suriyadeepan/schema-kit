@@ -40,6 +40,7 @@ def _cache_key(sanitized_schema: dict[str, Any], config: DescriptionConfig) -> s
         },
         "model": config.model,
         "base_url": config.base_url,
+        "reasoning_effort": config.reasoning_effort,
         "temperature": 0,
         "upstream_commit": XIYAN_COMMIT,
     }
@@ -118,6 +119,7 @@ def generate_descriptions(
         api_base=config.base_url,
         api_key=api_key,
         temperature=0,
+        reasoning_effort=config.reasoning_effort,
         is_chat_model=True,
     )
     descriptions: dict[str, Any] = {"tables": {}, "columns": {}}
@@ -179,6 +181,7 @@ def generate_descriptions(
         "prompt_version": key,
         "upstream_commit": XIYAN_COMMIT,
         "model": config.model,
+        "reasoning_effort": config.reasoning_effort,
         "base_url_host": base_url.hostname or "",
         "temperature": 0,
         **descriptions,

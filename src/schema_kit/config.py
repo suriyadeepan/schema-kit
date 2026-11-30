@@ -30,6 +30,7 @@ class ProfileConfig:
 class DescriptionConfig:
     model: str = ""
     base_url: str = ""
+    reasoning_effort: str = "low"
 
 
 @dataclass(frozen=True)
@@ -130,12 +131,16 @@ def load_config(path: str | Path) -> BuildConfig:
     )
     if not isinstance(profile.sampling_enabled, bool):
         raise ConfigError("sampling_enabled must be a boolean")
-    for key in ("model", "base_url"):
+    for key in ("model", "base_url", "reasoning_effort"):
         if key in description_raw and not isinstance(description_raw[key], str):
             raise ConfigError(f"description.{key} must be text")
+    reasoning_effort = str(description_raw.get("reasoning_effort", "low"))
+    if reasoning_effort not in {"none", "minimal", "low", "medium", "high", "xhigh"}:
+        raise ConfigError("description.reasoning_effort must be one of none, minimal, low, medium, high, xhigh")
     description = DescriptionConfig(
         model=str(description_raw.get("model", "")),
         base_url=str(description_raw.get("base_url", "")),
+        reasoning_effort=reasoning_effort,
     )
     return BuildConfig(
         config_path=config_path,

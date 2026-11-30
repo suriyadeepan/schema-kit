@@ -129,6 +129,7 @@ def test_canonical_outputs_match_golden_fixtures():
         config_path=inputs / "config.yaml",
         postgres_version="17.6",
         model="fake-model",
+        reasoning_effort="low",
         base_url_host="example.invalid",
         prompt_version="fixture-prompt-v1",
         database_schema="public",

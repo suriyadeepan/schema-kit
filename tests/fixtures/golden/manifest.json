@@ -24,6 +24,7 @@
     "description_base_url_host": "example.invalid",
     "description_model": "fake-model",
     "description_prompt_version": "fixture-prompt-v1",
+    "description_reasoning_effort": "low",
     "description_temperature": 0,
     "mschema_reference_commit": "755751451be841f7a54f8b08c0a1f818b041a1c0",
     "mschema_source": "XiYan MSchema @ c38fb5e3d0a72b8ca7718d9e73ae0ae69bd085fb",

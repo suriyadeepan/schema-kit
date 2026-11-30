@@ -108,9 +108,9 @@ The source DDL declares no primary or foreign keys. The relationship-validation 
 
 - **P007.1** Vendor XiYan-DBDescGen at commit `c38fb5e3d0a72b8ca7718d9e73ae0ae69bd085fb` under `src/schema_kit/vendor/xiyan_dbdescgen/`, preserving its Apache-2.0 license and recording the upstream URL/commit.
 - **P007.2** Adapt vendored imports to package-relative imports. Generate descriptions from the sanitized M-Schema with XiYan's table/column description functions; do not invoke its whole-schema engine or any row-preview path.
-- **P007.3** Configure the required LLM through OpenAI-compatible env vars: `OPENAI_API_KEY`, `OPENAI_BASE_URL`, `OPENAI_MODEL` (R020). Fail fast if missing.
-- **P007.4** Run generation on a sanitized schema (no sensitive columns) and non-sensitive profile metrics; persist `descriptions.json` with model name, base URL host (not key), temperature, prompt version and upstream commit.
-- **P007.5** Use temperature 0 and a content-addressed cache keyed by sanitized schema + prompts + model config. A cache hit must reproduce byte-identical descriptions.
+- **P007.3** Configure the required LLM through OpenAI-compatible env vars: `OPENAI_API_KEY`, `OPENAI_BASE_URL`, `OPENAI_MODEL` (R020); accept `OPENAI_REASONING_EFFORT` and default it to `low`. Fail fast if required settings are missing.
+- **P007.4** Run generation on a sanitized schema (no sensitive columns) and non-sensitive profile metrics; persist `descriptions.json` and the manifest with model name, reasoning effort, base URL host, temperature, prompt version and upstream commit.
+- **P007.5** Use temperature 0 and a content-addressed cache keyed by sanitized schema + prompts + model configuration, including reasoning effort. A cache hit must reproduce byte-identical descriptions.
 - **P007.6** Merge descriptions back into the full enriched schema by table/column; sensitive columns remain undescribed.
 - **P007.7** Do not silently fall back to placeholder descriptions when generation fails (R020).
 
@@ -188,7 +188,7 @@ New runtime dependencies: SQLAlchemy 2.1.x, psycopg 3.3.x, PyYAML 6.0.x, jsonsch
 | PostgreSQL runtime | VERIFIED | The approved Azraq snapshot runs locally on PostgreSQL 18.7 at `127.0.0.1:55432`; Testcontainers PostgreSQL 17.6 integration tests passed. |
 | Azraq source | VERIFIED | `data/azraq` links to the 26 source CSVs; schema and relationship metadata are in `data/`; the matching snapshot and validation manifests are in adjacent `triage-sql/data/manifest/`. |
 | Snapshot scope | VERIFIED | Schema `azraq_ba058d581b04d1d7` contains 26 tables and 99,297,521 rows; an unrelated two-table schema is also present and must be excluded. |
-| Live LLM configuration | UNKNOWN | `OPENAI_API_KEY` is set; `OPENAI_BASE_URL` and `OPENAI_MODEL` are unset. |
+| Live LLM configuration | PARTIAL | `.env` supplies the key, model and low reasoning effort; the standard OpenAI endpoint returned HTTP 429 because the account has no credits. |
 | Offline determinism | PARTIAL | Structural/profile outputs deterministic; LLM output bounded by pinning/cache. Residual risk documented. |
 | License compatibility | VERIFIED | XiYan-DBDescGen and M-Schema ship Apache-2.0; preserve notices when vendoring. |
 

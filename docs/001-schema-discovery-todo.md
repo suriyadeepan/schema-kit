@@ -29,12 +29,12 @@ Implementation, automated tests and real-world verification are tracked independ
 | T004 | DONE | PASS: source-format parsing, status mapping, filters and JOIN eligibility | PASS: source metadata yields 29 relationships, 27 eligible and 2 needing review |
 | T005 | DONE | PASS: explicit policy and redaction tests | PASS: `azraq_ba058d581b04d1d7.users.password` is excluded by policy |
 | T006 | DONE | PASS: PostgreSQL profiling, deterministic sampling/cache tests | PASS: exact profile-only run over 99,297,521 rows; 124 profiled columns; repeat hash `ef34ce02644dde1ae8f860a66965d6a0a023bc9cbeab0570cd916fa7bfdd2466` |
-| T007 | DONE | PASS: fake-LLM and sensitive prompt exclusion tests | BLOCKED: `OPENAI_BASE_URL` and `OPENAI_MODEL` are unset |
+| T007 | DONE | PASS: fake-LLM and sensitive prompt exclusion tests | BLOCKED: OpenAI API returned HTTP 429 because the account has no credits |
 | T008 | DONE | PASS: schema validation, redaction and golden-output tests | PENDING: complete artifacts require description generation |
 | T009 | DONE | PASS: complete fixture pipeline builds twice and offline validation passes | BLOCKED: full build reached description stage and exited 2 because LLM base URL/model are unset |
 | T010 | DONE | PASS: `uv run pytest -q` — 16 passed on Python 3.14.10 | N/A |
 | T011 | IN PROGRESS: data-contract docs and journal updated; tutorial deferred until feature completion | N/A | PENDING completion |
-| T012 | IN PROGRESS: connected to approved snapshot; complete build attempted | PARTIAL: preflight, exact profile, and cached profile repeat passed | BLOCKED for full build: `OPENAI_BASE_URL` and `OPENAI_MODEL` are unset; build exited 2 at description generation |
+| T012 | IN PROGRESS: connected to approved snapshot; complete build attempted | PARTIAL: preflight, exact profile, and cached profile repeat passed | BLOCKED for full build: description request to OpenAI returned HTTP 429 because the account has no credits |
 
 ## Lineage coverage
 
