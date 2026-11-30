@@ -148,6 +148,9 @@ config/sensitive-columns.yaml
 schemas/relationships.schema.json
 schemas/profile.schema.json
 schemas/enriched-schema.schema.json
+schemas/schema.schema.json
+schemas/relationships-output.schema.json
+schemas/manifest.schema.json
 scripts/load_azraq.sh
 src/schema_kit/__init__.py
 src/schema_kit/cli.py
@@ -159,8 +162,12 @@ src/schema_kit/profile.py
 src/schema_kit/sensitive.py
 src/schema_kit/describe.py
 src/schema_kit/serialize.py
+src/schema_kit/pipeline.py
+src/schema_kit/schemas/...
 src/schema_kit/vendor/xiyan_dbdescgen/...
 tests/...
+docs/001-schema-discovery-contracts.md
+README.md
 ```
 
 New runtime dependencies: SQLAlchemy 2.1.x, psycopg 3.3.x, PyYAML 6.0.x, jsonschema 4.x, llama-index-core 0.14.x, an OpenAI-compatible llama-index adapter. Dev: pytest, Testcontainers.
