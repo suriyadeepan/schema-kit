@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Schema profile document",
+  "type": "object",
+  "required": ["format_version", "schema_hash", "config_hash", "tables"],
+  "properties": {
+    "format_version": { "type": "string" },
+    "schema_hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "config_hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "tables": { "type": "array", "items": { "type": "object", "required": ["schema", "table", "row_count", "columns"] } }
+  }
+}
