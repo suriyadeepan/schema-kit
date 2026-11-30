@@ -29,12 +29,12 @@ Implementation, automated tests and real-world verification are tracked independ
 | T004 | IN PROGRESS: FK validation policy awaiting approval | PASS: relationship eligibility/endpoint tests | BLOCKED: Azraq relationship input is absent |
 | T005 | DONE | PASS: explicit policy and redaction tests | BLOCKED: full Azraq build unavailable |
 | T006 | DONE | PASS: PostgreSQL profiling, deterministic sampling/cache tests | BLOCKED: full Azraq profile unavailable |
-| T007 | IN PROGRESS: sanitized XiYan adapter approach awaiting approval | PASS: fake-LLM, sensitive prompt exclusion and cache tests | BLOCKED: Azraq inputs and live LLM configuration are absent |
+| T007 | IN PROGRESS: sanitized XiYan adapter approach awaiting approval | PASS: fake-LLM, sensitive prompt exclusion and cache tests | BLOCKED: Azraq inputs are absent; `OPENAI_BASE_URL` and `OPENAI_MODEL` are unset (the API key is set but has not been tested) |
 | T008 | DONE | PASS: schema validation, redaction and golden-output tests | BLOCKED: full Azraq outputs unavailable |
 | T009 | DONE | PASS: complete fixture pipeline builds twice and offline validation passes | BLOCKED: full Azraq inputs and live LLM configuration are absent |
 | T010 | DONE | PASS: `uv run pytest -q` — 14 passed on Python 3.14.10 | BLOCKED: real Azraq build belongs to T012 |
 | T011 | IN PROGRESS: data-contract docs and journal updated; tutorial deferred until feature completion | N/A | PENDING completion |
-| T012 | BLOCKED: required inputs/configuration absent | NOT RUN | BLOCKED: `data/raw/azraq-schema.sql`, `data/raw/azraq-relationships.yaml` and LLM environment are unavailable |
+| T012 | BLOCKED: required inputs/configuration absent | NOT RUN | BLOCKED: `data/raw/azraq-schema.sql` and `data/raw/azraq-relationships.yaml` are missing; `OPENAI_BASE_URL` and `OPENAI_MODEL` are unset |
 
 ## Lineage coverage
 

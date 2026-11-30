@@ -28,4 +28,4 @@ Implementation has started. Commands, results, failures, versions and output dig
 - The implementation uses the pinned XiYan description components with a sanitized schema/profile. Upstream `SchemaEngine` was found to sample all columns and whole-table previews; plan amendment is awaiting explicit approval.
 - A declared PostgreSQL FK can be `NOT VALID`; the plan currently marks all declared FKs verified. A validation-status check is recommended and awaits explicit approval.
 - Final architecture review also found that unique indexes must be included in cardinality inference and that validation must require hashes for every configured input; both fixes and regression tests are now in place.
-- Full Azraq verification has not run: the approved dump and relationship YAML are absent from `data/raw/`; live LLM credentials are not configured in this checkout.
+- Full Azraq verification has not run: the approved dump and relationship YAML are absent from `data/raw/`. `OPENAI_API_KEY` is present in the environment, but `OPENAI_BASE_URL` and `OPENAI_MODEL` are unset, so no live LLM request was made.
