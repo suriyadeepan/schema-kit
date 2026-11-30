@@ -18,6 +18,7 @@ def _schema() -> SchemaModel:
 def test_default_config_loads_with_python_target_values():
     config = load_config("config/azraq.yaml")
     assert config.expected_tables == 26
+    assert config.database_schema == "azraq_ba058d581b04d1d7"
     assert config.profile.sampling_enabled is False
     assert config.database_url.endswith("/azraq")
 
@@ -27,7 +28,8 @@ def test_config_rejects_remote_database(tmp_path):
     path.write_text(
         "dataset: test\nschema_dump: schema.sql\nrelationships: rel.yaml\n"
         "sensitive_columns: sensitive.yaml\noutput_dir: out\n"
-        "database_url: postgresql+psycopg://user:secret@example.com/db\n",
+        "database_url: postgresql+psycopg://user:secret@example.com/db\n"
+        "database_schema: public\n",
         encoding="utf-8",
     )
     with pytest.raises(ConfigError, match="local PostgreSQL"):

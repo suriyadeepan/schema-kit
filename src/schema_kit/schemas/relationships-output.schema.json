@@ -24,6 +24,7 @@
       "required": ["id", "source", "target", "cardinality", "provenance", "confidence", "origin", "validation", "subtype_filters", "eligible_join"],
       "properties": {
         "id": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "source_id": { "type": "string", "minLength": 1 },
         "source": { "$ref": "#/$defs/endpoint" },
         "target": { "$ref": "#/$defs/endpoint" },
         "cardinality": { "enum": ["one_to_one", "one_to_many", "many_to_one", "many_to_many"] },

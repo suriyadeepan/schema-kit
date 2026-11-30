@@ -5,7 +5,6 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
-import subprocess
 from pathlib import Path
 from typing import Any
 
@@ -27,11 +26,6 @@ from schema_kit.serialize import (
 logger = logging.getLogger(__name__)
 
 
-def _load_dump() -> None:
-    script = Path(__file__).parents[2] / "scripts" / "load_azraq.sh"
-    subprocess.run(["bash", str(script)], check=True)
-
-
 def _json_bytes(value: Any) -> bytes:
     return (json.dumps(value, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode("utf-8")
 
@@ -42,7 +36,6 @@ def build_dataset(
     skip_describe: bool = False,
     profile_only: bool = False,
     allow_table_count_change: bool = False,
-    load_dump: bool = True,
 ) -> None:
     if not config.schema_dump.is_file():
         raise ValueError(f"Schema dump not found: {config.schema_dump}")
@@ -50,21 +43,17 @@ def build_dataset(
         raise ValueError(f"Relationship metadata not found: {config.relationships}")
     if not config.sensitive_columns.is_file():
         raise ValueError(f"Sensitive-column policy not found: {config.sensitive_columns}")
-    if load_dump:
-        logger.info("Loading approved schema dump into local PostgreSQL")
-        _load_dump()
-
     engine = create_engine(config.database_url, pool_pre_ping=True)
     try:
         logger.info("Introspecting PostgreSQL schema")
-        schema = introspect(engine)
+        schema = introspect(engine, schema_name=config.database_schema)
         if len(schema.tables) != config.expected_tables:
             message = f"Expected {config.expected_tables} tables, found {len(schema.tables)}; no tables were omitted"
             if not allow_table_count_change:
                 raise ValueError(f"{message}; pass --allow-table-count-change to accept this difference")
             logger.warning("%s (explicitly allowed)", message)
         logger.info("Loading and validating relationship metadata")
-        external = load_external_relationships(config.relationships)
+        external = load_external_relationships(config.relationships, default_schema=config.database_schema)
         relationships = normalize_relationships(schema, external)
         logger.info("Loading explicit sensitive-column policy")
         policy = load_sensitive_policy(config.sensitive_columns, schema)
@@ -121,6 +110,7 @@ def build_dataset(
             model=config.description.model,
             base_url_host=descriptions.get("base_url_host", ""),
             prompt_version=descriptions.get("prompt_version", ""),
+            database_schema=config.database_schema,
             table_count=len(schema.tables),
             column_count=column_count,
         )

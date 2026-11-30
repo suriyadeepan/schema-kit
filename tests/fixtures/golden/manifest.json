@@ -37,6 +37,7 @@
       "schema-kit": "0.1.0"
     },
     "postgresql": "17.6",
+    "postgresql_schema": "public",
     "python": "3.14.10",
     "xiyan_dbdescgen_commit": "c38fb5e3d0a72b8ca7718d9e73ae0ae69bd085fb"
   }

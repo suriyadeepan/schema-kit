@@ -131,6 +131,7 @@ def test_canonical_outputs_match_golden_fixtures():
         model="fake-model",
         base_url_host="example.invalid",
         prompt_version="fixture-prompt-v1",
+        database_schema="public",
         table_count=1,
         column_count=3,
     )

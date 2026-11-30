@@ -75,6 +75,57 @@ def test_relationship_contract_preserves_status_and_blocks_unverified(postgres_e
     assert all(item.origin == "declared" or not item.eligible_join for item in normalized)
 
 
+def test_azraq_metadata_statuses_and_filters_are_normalized(postgres_engine, tmp_path):
+    schema = introspect(postgres_engine)
+    relationship_file = tmp_path / "azraq-relationships.yaml"
+    relationship_file.write_text(
+        "metadata_version: 2\n"
+        "dataset: azraq\n"
+        "relationships:\n"
+        "  - id: accounts.customer_id__customers.id\n"
+        "    from: {table: accounts, column: customer_id}\n"
+        "    to: {table: customers, column: id}\n"
+        "    target_filter: {column: id, equals: 1}\n"
+        "    cardinality: many_to_one\n"
+        "    confidence: 0.99\n"
+        "    status: validated\n"
+        "    evidence: [full_postgresql_validation]\n"
+        "  - id: accounts.id__customers.id_review\n"
+        "    from: {table: accounts, column: id}\n"
+        "    to: {table: customers, column: id}\n"
+        "    cardinality: many_to_one\n"
+        "    confidence: 0.5\n"
+        "    status: needs_review\n"
+        "    evidence: [semantic_review_pending]\n",
+        encoding="utf-8",
+    )
+    external = load_external_relationships(relationship_file, default_schema="public")
+    normalized = normalize_relationships(schema, external)
+    verified = next(item for item in normalized if item.source_id == "accounts.customer_id__customers.id")
+    review = next(item for item in normalized if item.source_id == "accounts.id__customers.id_review")
+    assert verified.validation_status == "verified"
+    assert verified.eligible_join is True
+    assert verified.evidence == ("full_postgresql_validation",)
+    assert verified.subtype_filters == ({"schema": "public", "table": "customers", "column": "id", "equals": 1},)
+    assert review.validation_status == "unverified"
+    assert review.eligible_join is False
+
+
+def test_introspection_can_scope_to_one_schema(postgres_engine):
+    with postgres_engine.begin() as connection:
+        connection.exec_driver_sql("CREATE SCHEMA unrelated_fixture")
+        connection.exec_driver_sql("CREATE TABLE unrelated_fixture.extra (id integer)")
+    try:
+        schema = introspect(postgres_engine, schema_name="public")
+        assert schema.schemas == ("public",)
+        assert {table.name for table in schema.tables} == {"accounts", "customers"}
+        with pytest.raises(ValueError, match="does not exist"):
+            introspect(postgres_engine, schema_name="missing_fixture")
+    finally:
+        with postgres_engine.begin() as connection:
+            connection.exec_driver_sql("DROP SCHEMA unrelated_fixture CASCADE")
+
+
 def test_missing_relationship_endpoint_is_retained_as_rejected(postgres_engine):
     schema = introspect(postgres_engine)
     external = [{

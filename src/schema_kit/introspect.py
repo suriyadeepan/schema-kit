@@ -16,10 +16,16 @@ def _name(value: str | None) -> str:
     return value or ""
 
 
-def introspect(engine: Engine) -> SchemaModel:
-    """Inspect all non-system tables and normalize results deterministically."""
+def introspect(engine: Engine, schema_name: str | None = None) -> SchemaModel:
+    """Inspect non-system tables, optionally restricted to one source schema."""
     inspector: Inspector = inspect(engine)
-    schemas = sorted(schema for schema in inspector.get_schema_names() if schema not in _SYSTEM_SCHEMAS)
+    available = set(inspector.get_schema_names())
+    if schema_name is not None:
+        if schema_name in _SYSTEM_SCHEMAS or schema_name not in available:
+            raise ValueError(f"Configured database schema does not exist: {schema_name}")
+        schemas = [schema_name]
+    else:
+        schemas = sorted(schema for schema in available if schema not in _SYSTEM_SCHEMAS)
     tables: list[Table] = []
     for schema in schemas:
         for table_name in sorted(inspector.get_table_names(schema=schema)):

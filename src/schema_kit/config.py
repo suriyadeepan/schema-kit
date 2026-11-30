@@ -42,6 +42,7 @@ class BuildConfig:
     sensitive_columns: Path
     output_dir: Path
     database_url: str
+    database_schema: str
     profile: ProfileConfig
     description: DescriptionConfig
 
@@ -85,14 +86,17 @@ def load_config(path: str | Path) -> BuildConfig:
         raise ConfigError("Config root must be a mapping")
     allowed = {
         "dataset", "expected_tables", "schema_dump", "relationships", "sensitive_columns",
-        "output_dir", "database_url", "profile", "description",
+        "output_dir", "database_url", "database_schema", "profile", "description",
     }
     unexpected = set(raw) - allowed
     if unexpected:
         raise ConfigError(f"Unknown config fields: {', '.join(sorted(unexpected))}")
     raw = _expand_env(raw)
 
-    required = ("dataset", "schema_dump", "relationships", "sensitive_columns", "output_dir", "database_url")
+    required = (
+        "dataset", "schema_dump", "relationships", "sensitive_columns",
+        "output_dir", "database_url", "database_schema",
+    )
     missing = [key for key in required if not raw.get(key)]
     if missing:
         raise ConfigError(f"Missing config fields: {', '.join(missing)}")
@@ -107,6 +111,9 @@ def load_config(path: str | Path) -> BuildConfig:
     dataset = raw["dataset"]
     if not isinstance(dataset, str) or not dataset.strip():
         raise ConfigError("dataset must be a non-empty string")
+    database_schema = raw["database_schema"]
+    if not isinstance(database_schema, str) or not database_schema.strip():
+        raise ConfigError("database_schema must be a non-empty string")
     expected_tables = raw.get("expected_tables", 26)
     if isinstance(expected_tables, bool) or not isinstance(expected_tables, int) or expected_tables <= 0:
         raise ConfigError("expected_tables must be a positive integer")
@@ -139,6 +146,7 @@ def load_config(path: str | Path) -> BuildConfig:
         sensitive_columns=Path(raw["sensitive_columns"]),
         output_dir=Path(raw["output_dir"]),
         database_url=db_url.render_as_string(hide_password=False),
+        database_schema=database_schema,
         profile=profile,
         description=description,
     )

@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schema-kit.local/schemas/azraq-relationships.schema.json",
+  "title": "Supplied Azraq relationship metadata",
+  "type": "object",
+  "required": ["metadata_version", "dataset", "relationships"],
+  "properties": {
+    "metadata_version": { "const": 2 },
+    "dataset": { "const": "azraq" },
+    "source_schema": { "type": "string", "minLength": 1 },
+    "source_observations": { "type": "string", "minLength": 1 },
+    "inference": { "type": "object" },
+    "relationships": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/relationship" }
+    },
+    "unresolved_candidates": { "type": "array" },
+    "profiling_evidence": { "type": "object" },
+    "full_validation": { "type": "object" },
+    "validation_policy": { "type": "object" }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "endpoint": {
+      "type": "object",
+      "required": ["table", "column"],
+      "properties": {
+        "table": { "type": "string", "minLength": 1 },
+        "column": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "relationship": {
+      "type": "object",
+      "required": ["id", "from", "to", "cardinality", "confidence", "status", "evidence"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "from": { "$ref": "#/$defs/endpoint" },
+        "to": { "$ref": "#/$defs/endpoint" },
+        "target_filter": {
+          "type": "object",
+          "required": ["column", "equals"],
+          "properties": {
+            "column": { "type": "string", "minLength": 1 },
+            "equals": {}
+          },
+          "additionalProperties": false
+        },
+        "cardinality": { "enum": ["one_to_one", "one_to_many", "many_to_one", "many_to_many"] },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "status": { "enum": ["validated", "needs_review", "rejected"] },
+        "evidence": { "type": "array", "items": { "type": "string" } },
+        "semantic_review": { "type": "string" },
+        "rationale": { "type": "string" },
+        "provenance": { "type": "string" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

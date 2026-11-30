@@ -26,6 +26,7 @@ def test_complete_pipeline_build_and_offline_validation(postgres_engine, tmp_pat
         sensitive_columns=sensitive,
         output_dir=output,
         database_url=postgres_engine.url.render_as_string(hide_password=False),
+        database_schema="public",
         profile=ProfileConfig(),
         description=DescriptionConfig("fake-model", "https://example.invalid/v1"),
     )
@@ -49,10 +50,10 @@ def test_complete_pipeline_build_and_offline_validation(postgres_engine, tmp_pat
         }
 
     monkeypatch.setattr(pipeline, "generate_descriptions", fake_descriptions)
-    pipeline.build_dataset(config, load_dump=False)
+    pipeline.build_dataset(config)
     pipeline.validate_dataset(config)
     first_build = {path.name: path.read_bytes() for path in output.iterdir() if path.is_file()}
-    pipeline.build_dataset(config, load_dump=False)
+    pipeline.build_dataset(config)
     pipeline.validate_dataset(config)
     second_build = {path.name: path.read_bytes() for path in output.iterdir() if path.is_file()}
     assert first_build == second_build

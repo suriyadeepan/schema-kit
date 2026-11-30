@@ -1,2 +1,4 @@
 version: 1
-columns: []
+columns:
+  - name: azraq_ba058d581b04d1d7.users.password
+    reason: Credential field identified in the supplied Azraq schema and redacted in its source observations

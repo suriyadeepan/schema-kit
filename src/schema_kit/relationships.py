@@ -35,13 +35,14 @@ class Relationship:
     evidence: tuple[str, ...]
     subtype_filters: tuple[dict[str, Any], ...]
     issues: tuple[str, ...] = ()
+    source_id: str | None = None
 
     @property
     def eligible_join(self) -> bool:
         return self.effective_status == "verified" and not self.issues
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        result = {
             "id": self.id,
             "source": asdict(self.source),
             "target": asdict(self.target),
@@ -58,6 +59,9 @@ class Relationship:
             "subtype_filters": [dict(value) for value in self.subtype_filters],
             "eligible_join": self.eligible_join,
         }
+        if self.source_id is not None:
+            result["source_id"] = self.source_id
+        return result
 
 
 def _stable_id(source: Endpoint, target: Endpoint, origin: str) -> str:
@@ -69,13 +73,51 @@ def _stable_id(source: Endpoint, target: Endpoint, origin: str) -> str:
     return hashlib.sha256(material).hexdigest()
 
 
-def load_external_relationships(path: str | Path) -> list[dict[str, Any]]:
+def load_external_relationships(
+    path: str | Path, *, default_schema: str = "public"
+) -> list[dict[str, Any]]:
     try:
         document = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
     except OSError as exc:
         raise ValueError(f"Cannot read relationship YAML: {path}") from exc
     except yaml.YAMLError as exc:
         raise ValueError(f"Invalid relationship YAML: {path}") from exc
+    if isinstance(document, dict) and "metadata_version" in document:
+        validator = Draft202012Validator(_azraq_relationship_schema())
+        errors = sorted(validator.iter_errors(document), key=lambda err: list(err.absolute_path))
+        if errors:
+            details = "; ".join(f"{list(err.absolute_path)}: {err.message}" for err in errors)
+            raise ValueError(f"Azraq relationship YAML does not match its schema: {details}")
+        statuses = {"validated": "verified", "needs_review": "unverified", "rejected": "rejected"}
+        normalized = []
+        for item in document["relationships"]:
+            source = Endpoint(default_schema, item["from"]["table"], (item["from"]["column"],))
+            target = Endpoint(default_schema, item["to"]["table"], (item["to"]["column"],))
+            filter_item = item.get("target_filter")
+            filters = ()
+            if filter_item:
+                filters = ({
+                    "schema": default_schema,
+                    "table": target.table,
+                    "column": filter_item["column"],
+                    "equals": filter_item["equals"],
+                },)
+            normalized.append({
+                "source": asdict(source),
+                "target": asdict(target),
+                "cardinality": item["cardinality"],
+                "provenance": item.get("provenance") or f"{document['dataset']}:external_relationship_yaml",
+                "confidence": item["confidence"],
+                "validation": {
+                    "status": statuses[item["status"]],
+                    "evidence": item["evidence"],
+                },
+                "origin": "external",
+                "subtype_filters": list(filters),
+                "source_id": item["id"],
+            })
+        return normalized
+
     validator = Draft202012Validator(_relationship_schema())
     errors = sorted(validator.iter_errors(document), key=lambda err: list(err.absolute_path))
     if errors:
@@ -86,6 +128,11 @@ def load_external_relationships(path: str | Path) -> list[dict[str, Any]]:
 
 def _relationship_schema() -> dict[str, Any]:
     path = Path(__file__).parent / "schemas" / "relationships.schema.json"
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _azraq_relationship_schema() -> dict[str, Any]:
+    path = Path(__file__).parent / "schemas" / "azraq-relationships.schema.json"
     return json.loads(path.read_text(encoding="utf-8"))
 
 
@@ -164,6 +211,7 @@ def normalize_relationships(
             evidence=evidence,
             subtype_filters=filters,
             issues=tuple(issues),
+                    source_id=item.get("source_id"),
         )
         previous = seen.get(relationship.id)
         if previous is None:

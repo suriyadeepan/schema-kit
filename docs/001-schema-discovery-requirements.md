@@ -69,19 +69,23 @@
 
 ## Resolved Questions
 
-- **Q001 → R018** The initial artifact is a PostgreSQL dump at `data/raw/azraq-schema.sql`. It is loaded into a local PostgreSQL instance for introspection and profiling.
-- **Q002 → R019** External relationship metadata is supplied in `data/raw/azraq-relationships.yaml`, including provenance, confidence, validation status and subtype filters.
+- **Q001 → R018** The schema definition is `data/azraq-schema.sql`; the approved Azraq snapshot is already loaded into the local PostgreSQL database. The pipeline connects to that local database for introspection and profiling.
+- **Q002 → R019** External relationship metadata is supplied in `data/azraq-relationships.yaml`, including provenance, confidence, validation status and subtype filters.
 - **Q003 → R020** XiYan-DBDescGen is a required pipeline stage. Its LLM is configured through OpenAI-compatible environment variables (`OPENAI_API_KEY`, `OPENAI_BASE_URL`, `OPENAI_MODEL`).
 - **R021** Sensitive columns are declared in an explicit versioned YAML policy; unlisted columns are treated as non-sensitive.
 - **R022** Enriched output is versioned JSON plus M-Schema JSON/text, accompanied by a reproducibility manifest.
 
 ## Clarifications
 
-- **R018** The pipeline MUST load `data/raw/azraq-schema.sql` into a local PostgreSQL instance and MUST NOT require a pre-existing remote database.
+- **R018** The pipeline MUST connect only to a local PostgreSQL instance containing the approved Azraq snapshot and MUST NOT require or access a remote database. It MUST NOT reload or modify the source database during build.
 - **R019** Relationship YAML MUST be the only external relationship source for the initial release; database-declared foreign keys remain a separate provenance source.
 - **R020** Description generation MUST fail the build when XiYan-DBDescGen or its LLM configuration is unavailable; there is no silent placeholder fallback.
 - **R021** Sensitive-column policy MUST be explicit and MUST NOT rely solely on name heuristics.
 - **R022** Every canonical output MUST carry a format version and be serialized deterministically; generation inputs and model configuration MUST be recorded for reproducibility.
+
+- **R023** The approved snapshot is identified by PostgreSQL schema `azraq_ba058d581b04d1d7`; introspection MUST be scoped to that schema and ignore unrelated schemas in the same database.
+- **R023.1** The 26 CSV files under `data/azraq/` and the matching SQL/YAML metadata under `data/` describe the approved snapshot. The pipeline uses the preloaded local database as the query source and these metadata files as build inputs.
+- **R023.2** Relationship statuses from the supplied metadata map `validated` to normalized `verified` and `needs_review` to normalized `unverified`; only normalized verified relationships are JOIN-eligible.
 
 ## Known Tension
 

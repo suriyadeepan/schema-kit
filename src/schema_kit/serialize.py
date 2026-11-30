@@ -223,6 +223,7 @@ def build_manifest(
     model: str,
     base_url_host: str,
     prompt_version: str,
+    database_schema: str,
     table_count: int,
     column_count: int,
 ) -> tuple[bytes, str]:
@@ -243,6 +244,7 @@ def build_manifest(
             "python": f"{os.sys.version_info.major}.{os.sys.version_info.minor}.{os.sys.version_info.micro}",
             "packages": versions,
             "postgresql": postgres_version,
+            "postgresql_schema": database_schema,
             "description_model": model,
             "description_base_url_host": base_url_host,
             "description_temperature": 0,

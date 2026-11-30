@@ -1,10 +1,11 @@
 dataset: azraq
 expected_tables: 26
-schema_dump: data/raw/azraq-schema.sql
-relationships: data/raw/azraq-relationships.yaml
+schema_dump: data/azraq-schema.sql
+relationships: data/azraq-relationships.yaml
 sensitive_columns: config/sensitive-columns.yaml
 output_dir: data/index/azraq
-database_url: ${DATABASE_URL:-postgresql+psycopg://schema_kit:schema_kit@127.0.0.1:54329/azraq}
+database_url: ${DATABASE_URL:-postgresql+psycopg://azraq:azraq_local_only@127.0.0.1:55432/azraq}
+database_schema: azraq_ba058d581b04d1d7
 profile:
   categorical_top_n: 20
   string_max_length: 256

@@ -9,7 +9,7 @@
 
 Build an offline, reproducible pipeline that:
 
-1. Loads the Azraq PostgreSQL dump into a local PostgreSQL instance.
+1. Connects to the approved, already loaded Azraq snapshot in local PostgreSQL without modifying it.
 2. Introspects tables, columns, types, constraints and indexes via SQLAlchemy.
 3. Loads external relationship metadata from YAML and normalizes eligibility.
 4. Profiles columns and tables with database-native SQL.
@@ -21,14 +21,17 @@ Out of scope: SQL generation, question answering, FS-02/FS-03, remote database a
 
 ## 2. Inputs and Outputs
 
-### Inputs (versioned, human-owned)
+### Inputs (user-owned source files)
 
 | Path | Purpose |
 | --- | --- |
-| `data/raw/azraq-schema.sql` | PostgreSQL dump (R018) |
-| `data/raw/azraq-relationships.yaml` | External relationship metadata (R019) |
+| `data/azraq-schema.sql` | Schema reference and column inventory (R018) |
+| `data/azraq-relationships.yaml` | External relationship metadata (R019) |
+| `data/azraq/` | Local symlink to the 26 CSV files represented in the approved database snapshot (R023) |
 | `config/azraq.yaml` | Pipeline configuration |
 | `config/sensitive-columns.yaml` | Explicit sensitive-column policy (R021) |
+
+The source database is local PostgreSQL at `127.0.0.1:55432`, database `azraq`, schema `azraq_ba058d581b04d1d7`. The build is read-only with respect to that database. The snapshot and relationship-validation manifests in the adjacent `triage-sql/data/manifest/` directory identify the same snapshot.
 
 ### Outputs (`data/index/azraq/`, configurable)
 
@@ -55,26 +58,28 @@ Canonical JSON is UTF-8, 2-space indented, sorted keys, trailing newline, no wal
 - **P001.4** Add `config/azraq.yaml` and `config/sensitive-columns.yaml` templates.
 - **P001.5** Keep generated artifacts out of Git except small golden fixtures; `data/index/` is already ignored.
 
-### P002 — Local PostgreSQL harness
+### P002 — Existing local Azraq database
 
-- **P002.1** Add `compose.yaml` pinned to a specific PostgreSQL image tag/digest.
-- **P002.2** Add `scripts/load_azraq.sh` to start the container, wait for readiness, create the database, and apply `data/raw/azraq-schema.sql` with `psql`.
-- **P002.3** Support `DATABASE_URL` override; default to the local container URL.
-- **P002.4** Fail clearly when the dump is missing or fails to load; never fall back to an empty database.
-- **P002.5** Record the PostgreSQL server version and dump SHA-256 in `manifest.json`.
+- **P002.1** Connect to the user-provided PostgreSQL instance through a loopback-only `DATABASE_URL`.
+- **P002.2** Require the configured snapshot schema to exist and contain the expected table count before profiling; never silently inspect unrelated schemas.
+- **P002.3** Do not create, truncate, or reload tables during build.
+- **P002.4** Record PostgreSQL version and snapshot schema in `manifest.json`; hash the SQL/YAML/config inputs.
 
 ### P003 — SQLAlchemy introspection
 
-- **P003.1** Implement `schema_kit.introspect` using `Inspector` for tables, columns, types, nullability, defaults, comments, primary keys, unique constraints, foreign keys and indexes (R003).
+- **P003.1** Implement `schema_kit.introspect` using `Inspector` for tables, columns, types, nullability, defaults, comments, primary keys, unique constraints, foreign keys and indexes (R003), scoped to the configured snapshot schema.
 - **P003.2** Normalize into immutable dataclasses in `schema_kit.models`: `SchemaModel`, `Table`, `Column`, `Constraint`, `Index`, `ForeignKey`.
 - **P003.3** Preserve declared foreign keys as relationships with `origin: declared`, `validation.status: verified`, evidence `postgres_fk_constraint` (R006, R015).
 - **P003.4** Preserve schema/table/column ordering from introspection; sort multi-value lists deterministically for serialization.
 - **P003.5** Validate the target count (26 tables) and report mismatches without silently dropping tables (R013).
 
+The source DDL declares no primary or foreign keys. The relationship-validation report records 29 external relationships for this snapshot: 27 validated and 2 needing review. No declared-FK validation policy is needed for this dataset.
+
 ### P004 — Relationship metadata and eligibility
 
 - **P004.1** Define the YAML contract in `schemas/relationships.schema.json`; load with strict validation.
 - **P004.2** Normalize each relationship to: endpoints (schema/table/columns), cardinality, provenance, confidence, `origin` (`declared`, `external`, `inferred`), validation status/evidence, and subtype filters (R005).
+- **P004.2a** Accept the supplied source keys `from`, `to`, `status`, and `target_filter`; preserve source evidence and map `validated`/`needs_review` to normalized `verified`/`unverified` respectively (R019, R023.2).
 - **P004.3** Validate endpoint existence, column existence, cardinality values, confidence range and filter column references.
 - **P004.4** Compute `eligible_join: true` only when `validation.status == verified` (R007). Rejected, unverified or malformed relationships are retained in output but never eligible.
 - **P004.5** Merge declared FKs and external relationships by stable ID derived from endpoints + origin; report duplicates/conflicts explicitly.
@@ -102,9 +107,9 @@ Canonical JSON is UTF-8, 2-space indented, sorted keys, trailing newline, no wal
 ### P007 — XiYan-DBDescGen integration
 
 - **P007.1** Vendor XiYan-DBDescGen at commit `c38fb5e3d0a72b8ca7718d9e73ae0ae69bd085fb` under `src/schema_kit/vendor/xiyan_dbdescgen/`, preserving its Apache-2.0 license and recording the upstream URL/commit.
-- **P007.2** Adapt vendored imports to package-relative imports; make the minimum changes needed for Python 3.14 and an exclusion-aware schema engine.
+- **P007.2** Adapt vendored imports to package-relative imports. Generate descriptions from the sanitized M-Schema with XiYan's table/column description functions; do not invoke its whole-schema engine or any row-preview path.
 - **P007.3** Configure the required LLM through OpenAI-compatible env vars: `OPENAI_API_KEY`, `OPENAI_BASE_URL`, `OPENAI_MODEL` (R020). Fail fast if missing.
-- **P007.4** Run `comment_mode: generation` on a sanitized schema (no sensitive columns) and persist `descriptions.json` with model name, base URL host (not key), temperature, prompt version and upstream commit.
+- **P007.4** Run generation on a sanitized schema (no sensitive columns) and non-sensitive profile metrics; persist `descriptions.json` with model name, base URL host (not key), temperature, prompt version and upstream commit.
 - **P007.5** Use temperature 0 and a content-addressed cache keyed by sanitized schema + prompts + model config. A cache hit must reproduce byte-identical descriptions.
 - **P007.6** Merge descriptions back into the full enriched schema by table/column; sensitive columns remain undescribed.
 - **P007.7** Do not silently fall back to placeholder descriptions when generation fails (R020).
@@ -121,7 +126,7 @@ Canonical JSON is UTF-8, 2-space indented, sorted keys, trailing newline, no wal
 
 - **P009.1** `schema-kit build --config config/azraq.yaml` runs: load check → introspect → relationships → profile → describe → serialize → validate.
 - **P009.2** Stage flags (`--skip-describe`, `--profile-only`) are for local development only and do not produce a complete canonical build.
-- **P009.3** Exit non-zero on missing dump, failed load, invalid YAML, unverified eligible relationship, missing LLM config, generation failure or validation failure.
+- **P009.3** Exit non-zero on missing local snapshot schema, invalid YAML, unverified eligible relationship, missing LLM config, generation failure or validation failure.
 - **P009.4** Log stage progress and final output paths; never log secrets or raw sensitive values.
 
 ### P010 — Tests and fixtures
@@ -131,7 +136,7 @@ Canonical JSON is UTF-8, 2-space indented, sorted keys, trailing newline, no wal
 - **P010.3** Description tests: inject a deterministic fake llama-index LLM to exercise the XiYan adapter without network; assert sensitive columns never enter prompts.
 - **P010.4** Golden-output tests for `schema.json`, `relationships.json`, `profile.json`, `enriched-schema.json`, `mschema.*` and `manifest.json`.
 - **P010.5** Regression test for R007: an unverified relationship is present in output but absent from eligible join paths.
-- **P010.6** Real-world verification: run a full build against the actual Azraq dump and configured OpenAI-compatible endpoint; record commands, versions and output digests in the journal. Never claim success without this evidence.
+- **P010.6** Real-world verification: run a full read-only build against the actual local Azraq snapshot and configured OpenAI-compatible endpoint; record commands, versions and output digests in the journal. Never claim success without this evidence.
 
 ### P011 — Documentation and journal
 
@@ -142,7 +147,6 @@ Canonical JSON is UTF-8, 2-space indented, sorted keys, trailing newline, no wal
 ## 4. Affected Files and Dependencies
 
 ```
-compose.yaml
 config/azraq.yaml
 config/sensitive-columns.yaml
 schemas/relationships.schema.json
@@ -151,7 +155,6 @@ schemas/enriched-schema.schema.json
 schemas/schema.schema.json
 schemas/relationships-output.schema.json
 schemas/manifest.schema.json
-scripts/load_azraq.sh
 src/schema_kit/__init__.py
 src/schema_kit/cli.py
 src/schema_kit/config.py
@@ -182,8 +185,10 @@ New runtime dependencies: SQLAlchemy 2.1.x, psycopg 3.3.x, PyYAML 6.0.x, jsonsch
 | psycopg on 3.14/arm64 | VERIFIED | psycopg and psycopg-binary 3.3.9 installed/imported under CPython 3.14.10. |
 | llama-index on 3.14 | VERIFIED (package smoke) | `llama-index-core` 0.14.26 and the OpenAI-like adapter installed/imported; real endpoint generation remains UNKNOWN. |
 | XiYan-DBDescGen on 3.14 | VERIFIED (adapter smoke) | Pinned code imports under CPython 3.14.10 and deterministic fake-LLM tests pass; live endpoint generation remains UNKNOWN. |
-| PostgreSQL runtime | VERIFIED (integration) | Docker 29.9.3, docker-compose 5.7.1; Testcontainers PostgreSQL 17.6 integration tests passed. No host `psql`; use containerized `psql`. |
-| Azraq input availability | UNKNOWN | Requirement paths are named, but the files are not tracked in the current checkout. Confirm their presence before build integration. |
+| PostgreSQL runtime | VERIFIED | The approved Azraq snapshot runs locally on PostgreSQL 18.7 at `127.0.0.1:55432`; Testcontainers PostgreSQL 17.6 integration tests passed. |
+| Azraq source | VERIFIED | `data/azraq` links to the 26 source CSVs; schema and relationship metadata are in `data/`; the matching snapshot and validation manifests are in adjacent `triage-sql/data/manifest/`. |
+| Snapshot scope | VERIFIED | Schema `azraq_ba058d581b04d1d7` contains 26 tables and 99,297,521 rows; an unrelated two-table schema is also present and must be excluded. |
+| Live LLM configuration | UNKNOWN | `OPENAI_API_KEY` is set; `OPENAI_BASE_URL` and `OPENAI_MODEL` are unset. |
 | Offline determinism | PARTIAL | Structural/profile outputs deterministic; LLM output bounded by pinning/cache. Residual risk documented. |
 | License compatibility | VERIFIED | XiYan-DBDescGen and M-Schema ship Apache-2.0; preserve notices when vendoring. |
 
@@ -198,7 +203,7 @@ New runtime dependencies: SQLAlchemy 2.1.x, psycopg 3.3.x, PyYAML 6.0.x, jsonsch
 | XiYan internals are top-level modules | Vendor under a package namespace and rewrite imports; pin commit; add adapter tests. |
 | Python 3.14 incompatibility in llama-index/XiYan | Prove with a smoke test in P001/P007; if blocked, escalate before implementation proceeds. |
 | Relationship YAML contains unsupported assumptions | Strict schema validation; preserve provenance; eligibility only for verified; no inference in FS-01. |
-| 26-table count mismatch | Report expected/actual and fail unless `--allow-table-count-change` is explicitly set. |
+| Unrelated schemas in the source database | Restrict introspection to the configured snapshot schema and fail on a table-count mismatch. |
 | Profiling is slow or samples are unstable | Default exact scans on the small target; deterministic ordered sampling for large tables; record method. |
 | Sensitive policy drifts from schema | Fail build on stale/missing policy entries. |
 
@@ -221,7 +226,8 @@ Validation commands (after approval):
 ```bash
 uv sync
 uv run pytest
-uv run schema-kit build --config config/azraq.yaml
+uv run schema-kit build --profile-only --config config/azraq.yaml
+uv run schema-kit build --config config/azraq.yaml  # requires LLM environment variables
 uv run schema-kit validate --config config/azraq.yaml
 git diff --exit-code -- data/index/azraq  # reproducibility check after a second build
 ```
@@ -232,3 +238,6 @@ git diff --exit-code -- data/index/azraq  # reproducibility check after a second
 2. **Output retention:** canonical outputs stay in ignored `data/index/azraq/`; schemas and golden fixtures are versioned.
 3. **Sensitive columns:** retain name/type/constraint metadata in `enriched-schema.json`, but omit values, descriptions, examples and profiles from generated context and outputs as specified in R011/R021.
 4. **JSON Schema validation dependency:** use the `jsonschema` package to validate versioned output schemas before writing, as required by P008.3/P008.5. Approved by the user during implementation.
+5. **Local Azraq source:** use the user's preloaded loopback PostgreSQL snapshot, scope all introspection to `azraq_ba058d581b04d1d7`, and never reload or mutate it. The matching CSV symlink and SQL/YAML metadata are under `data/`; the adjacent source manifests identify the snapshot.
+6. **Relationship status normalization:** map source `validated` to output `verified`, and source `needs_review` to output `unverified`. The matching full validation report records 27 validated relationships and two requiring review.
+7. **XiYan prompt safety:** call XiYan's table/column description functions with the sanitized M-Schema and non-sensitive profile metrics. This keeps upstream whole-table row sampling out of the prompt path while preserving XiYan prompts and model configuration.
