@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Introspected schema document",
+  "type": "object",
+  "required": ["format_version", "schemas", "tables"],
+  "properties": {
+    "format_version": { "type": "string" },
+    "schemas": { "type": "array", "items": { "type": "string" } },
+    "tables": { "type": "array", "items": { "type": "object", "required": ["schema", "name", "columns", "constraints", "indexes", "foreign_keys"] } }
+  }
+}

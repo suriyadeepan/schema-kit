@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Enriched schema document",
+  "type": "object",
+  "required": ["format_version", "dataset", "schema_hash", "tables", "relationships"],
+  "properties": {
+    "format_version": { "type": "string" },
+    "dataset": { "type": "string" },
+    "schema_hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "tables": { "type": "array", "items": { "type": "object", "required": ["schema", "name", "columns"] } },
+    "relationships": { "type": "array", "items": { "type": "object", "required": ["id", "eligible_join", "validation"] } }
+  }
+}

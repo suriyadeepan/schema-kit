@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Normalized relationship document",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format_version", "relationships"],
+  "properties": {
+    "format_version": { "type": "string" },
+    "relationships": { "type": "array", "items": { "$ref": "#/$defs/relationship" } }
+  },
+  "$defs": {
+    "endpoint": {
+      "type": "object",
+      "required": ["schema", "table", "columns"],
+      "properties": {
+        "schema": { "type": "string", "minLength": 1 },
+        "table": { "type": "string", "minLength": 1 },
+        "columns": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
+      },
+      "additionalProperties": false
+    },
+    "relationship": {
+      "type": "object",
+      "required": ["id", "source", "target", "cardinality", "provenance", "confidence", "origin", "validation", "subtype_filters", "eligible_join"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "source": { "$ref": "#/$defs/endpoint" },
+        "target": { "$ref": "#/$defs/endpoint" },
+        "cardinality": { "enum": ["one_to_one", "one_to_many", "many_to_one", "many_to_many"] },
+        "provenance": { "type": "string", "minLength": 1 },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "origin": { "enum": ["declared", "external", "inferred"] },
+        "validation": {
+          "type": "object",
+          "required": ["status", "effective_status", "evidence", "issues"],
+          "properties": {
+            "status": { "enum": ["verified", "unverified", "rejected"] },
+            "effective_status": { "enum": ["verified", "unverified", "rejected"] },
+            "evidence": { "type": "array", "items": { "type": "string" } },
+            "issues": { "type": "array", "items": { "type": "string" } }
+          },
+          "additionalProperties": false
+        },
+        "subtype_filters": { "type": "array", "items": { "type": "object" } },
+        "eligible_join": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

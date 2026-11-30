@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Reproducibility manifest",
+  "type": "object",
+  "required": ["format_version", "input_hashes", "output_hashes", "config_hash", "tool_versions", "counts"],
+  "properties": {
+    "format_version": { "type": "string" },
+    "input_hashes": { "type": "object", "additionalProperties": { "type": "string", "pattern": "^[a-f0-9]{64}$" } },
+    "output_hashes": { "type": "object", "additionalProperties": { "type": "string", "pattern": "^[a-f0-9]{64}$" } },
+    "config_hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "tool_versions": { "type": "object" },
+    "counts": { "type": "object" }
+  }
+}
