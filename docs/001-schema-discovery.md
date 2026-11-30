@@ -23,4 +23,9 @@ Implementation has started. Commands, results, failures, versions and output dig
 - A built wheel includes the packaged JSON Schema resources under `schema_kit/schemas/`.
 - Focused tests passed: `uv run pytest tests/test_describe_serialize.py tests/test_config_sensitive.py -q` (8 passed).
 - Full automated suite passed: `uv run pytest -q` (8 passed in 84.85s, including ephemeral PostgreSQL integration coverage). The first run exposed an upstream `eval` parser and a Testcontainers/Colima cleanup issue; parser now uses `json.loads`, and the fixture disables Ryuk for compatibility.
+- After completing pipeline and golden-output coverage, final suite passed: `uv run pytest -q` (14 passed in 2.87s on CPython 3.14.10). The fixture pipeline built twice with byte-identical canonical outputs and `schema-kit validate` passed without any LLM request.
+- `uv lock --check`, `uv build --wheel`, `docker-compose -f compose.yaml config --quiet`, `bash -n scripts/load_azraq.sh`, `uv run python -m compileall -q src/schema_kit` and `git diff --check` passed. The wheel contains packaged JSON Schemas.
+- The implementation uses the pinned XiYan description components with a sanitized schema/profile. Upstream `SchemaEngine` was found to sample all columns and whole-table previews; plan amendment is awaiting explicit approval.
+- A declared PostgreSQL FK can be `NOT VALID`; the plan currently marks all declared FKs verified. A validation-status check is recommended and awaits explicit approval.
+- Final architecture review also found that unique indexes must be included in cardinality inference and that validation must require hashes for every configured input; both fixes and regression tests are now in place.
 - Full Azraq verification has not run: the approved dump and relationship YAML are absent from `data/raw/`; live LLM credentials are not configured in this checkout.

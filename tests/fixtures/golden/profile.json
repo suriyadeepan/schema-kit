@@ -1,0 +1,37 @@
+{
+  "config_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "format_version": "1.0",
+  "schema_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "tables": [
+    {
+      "columns": [
+        {
+          "metrics": {
+            "distinct_count": {
+              "value": 1
+            }
+          },
+          "name": "id"
+        },
+        {
+          "metrics": {
+            "categorical_values": {
+              "value": [
+                {
+                  "frequency": 1,
+                  "value": "Ada"
+                }
+              ]
+            }
+          },
+          "name": "name"
+        }
+      ],
+      "row_count": {
+        "value": 1
+      },
+      "schema": "public",
+      "table": "customers"
+    }
+  ]
+}

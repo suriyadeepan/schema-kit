@@ -1,0 +1,8 @@
+【DB_ID】 azraq
+【Format Version】 1.0
+【Schema】
+# Table: public.customers, Customer records
+[
+(id:INTEGER, Primary Key),
+(name:VARCHAR, Name, Examples: [Ada])
+]

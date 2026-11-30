@@ -1,0 +1,51 @@
+{
+  "format_version": "1.0",
+  "schemas": [
+    "public"
+  ],
+  "tables": [
+    {
+      "columns": [
+        {
+          "comment": null,
+          "data_type": "INTEGER",
+          "default": null,
+          "name": "id",
+          "nullable": false,
+          "ordinal": 1,
+          "precision": null,
+          "primary_key": true,
+          "scale": null
+        },
+        {
+          "comment": null,
+          "data_type": "VARCHAR(40)",
+          "default": null,
+          "name": "name",
+          "nullable": false,
+          "ordinal": 2,
+          "precision": null,
+          "primary_key": false,
+          "scale": null
+        },
+        {
+          "comment": "identifier 123-45-6789",
+          "data_type": "VARCHAR(20)",
+          "default": "'123-45-6789'",
+          "name": "ssn",
+          "nullable": false,
+          "ordinal": 3,
+          "precision": null,
+          "primary_key": false,
+          "scale": null
+        }
+      ],
+      "comment": null,
+      "constraints": [],
+      "foreign_keys": [],
+      "indexes": [],
+      "name": "customers",
+      "schema": "public"
+    }
+  ]
+}

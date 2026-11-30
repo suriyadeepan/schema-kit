@@ -1,0 +1,1 @@
+-- deterministic fixture input for manifest hashing

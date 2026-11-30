@@ -1,0 +1,43 @@
+{
+  "config_hash": "3e7f75363139a08a84cb9d1e328bdd567ac2952489584a829159896c8857c60c",
+  "counts": {
+    "columns": 3,
+    "tables": 1
+  },
+  "format_version": "1.0",
+  "input_hashes": {
+    "tests/fixtures/manifest_inputs/config.yaml": "3e7f75363139a08a84cb9d1e328bdd567ac2952489584a829159896c8857c60c",
+    "tests/fixtures/manifest_inputs/relationships.yaml": "62dd9203d21eb5db9912650f3b3c39ca52f77275a8bc1416f86922ebab18fd33",
+    "tests/fixtures/manifest_inputs/schema.sql": "08f8f472ff5936dbbdf50c9a975a99a3a8b41562621dbb9e6d035c8eae01a86d",
+    "tests/fixtures/manifest_inputs/sensitive.yaml": "3c7ad459dd68258b4328865fb491a9f5d741947849bd1431b126af1781cad4de"
+  },
+  "output_hashes": {
+    "descriptions.json": "27e378f355c4cf14e21c4234d6658bde56e9870b91500d75e5c1e9b134d2020c",
+    "enriched-schema.json": "6a96835b7214f48a51dc2af23b72fdca328ecfd2ce64696d099464ee5343ca67",
+    "mschema.json": "82f9a7989a46dce0b43888172b3164d8e46abeda96d57967f2636d3a25ddbc54",
+    "mschema.txt": "024bf25612082fa096ca2cadd1fb77d5c256bd30f4c1b3375aac165ca7e0dfa5",
+    "profile.json": "11bcfba7687f30a6358f3483ef66effcbc739a5a19b16433938e31ae693efd29",
+    "relationships.json": "a006f81d3c5f38eacabe479699173a522892a0d2f4e7bb788502bd3aab007828",
+    "schema.json": "0e2bd7c6041f2a5711fdeb904a6ee525c67d49c737eeb6177eae34707dfcf264"
+  },
+  "tool_versions": {
+    "description_base_url_host": "example.invalid",
+    "description_model": "fake-model",
+    "description_prompt_version": "fixture-prompt-v1",
+    "description_temperature": 0,
+    "mschema_reference_commit": "755751451be841f7a54f8b08c0a1f818b041a1c0",
+    "mschema_source": "XiYan MSchema @ c38fb5e3d0a72b8ca7718d9e73ae0ae69bd085fb",
+    "packages": {
+      "PyYAML": "6.0.4",
+      "SQLAlchemy": "2.1.9",
+      "jsonschema": "4.26.0",
+      "llama-index-core": "0.14.26",
+      "llama-index-llms-openai-like": "0.9.0",
+      "psycopg": "3.3.9",
+      "schema-kit": "0.1.0"
+    },
+    "postgresql": "17.6",
+    "python": "3.14.10",
+    "xiyan_dbdescgen_commit": "c38fb5e3d0a72b8ca7718d9e73ae0ae69bd085fb"
+  }
+}

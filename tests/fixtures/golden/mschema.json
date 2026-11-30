@@ -1,0 +1,40 @@
+{
+  "db_id": "azraq",
+  "foreign_keys": [],
+  "format_version": "1.0",
+  "schema": null,
+  "tables": {
+    "public.customers": {
+      "comment": "Customer records",
+      "examples": [],
+      "fields": {
+        "id": {
+          "autoincrement": false,
+          "category": "",
+          "comment": "",
+          "default": null,
+          "dim_or_meas": "",
+          "examples": [],
+          "nullable": false,
+          "primary_key": true,
+          "type": "INTEGER",
+          "unique": false
+        },
+        "name": {
+          "autoincrement": false,
+          "category": "",
+          "comment": "Name",
+          "default": null,
+          "dim_or_meas": "",
+          "examples": [
+            "Ada"
+          ],
+          "nullable": false,
+          "primary_key": false,
+          "type": "VARCHAR(40)",
+          "unique": false
+        }
+      }
+    }
+  }
+}

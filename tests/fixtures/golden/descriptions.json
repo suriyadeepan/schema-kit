@@ -1,0 +1,9 @@
+{
+  "columns": {
+    "public.customers.name": "Name"
+  },
+  "format_version": "1.0",
+  "tables": {
+    "public.customers": "Customer records"
+  }
+}

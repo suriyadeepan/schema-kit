@@ -1,0 +1,104 @@
+{
+  "dataset": "azraq",
+  "format_version": "1.0",
+  "relationships": [
+    {
+      "cardinality": "one_to_one",
+      "confidence": 1.0,
+      "eligible_join": false,
+      "id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "origin": "external",
+      "provenance": "fixture",
+      "source": {
+        "columns": [
+          "id"
+        ],
+        "schema": "public",
+        "table": "customers"
+      },
+      "subtype_filters": [],
+      "target": {
+        "columns": [
+          "id"
+        ],
+        "schema": "public",
+        "table": "customers"
+      },
+      "validation": {
+        "effective_status": "unverified",
+        "evidence": [],
+        "issues": [],
+        "status": "unverified"
+      }
+    }
+  ],
+  "schema_hash": "0e2bd7c6041f2a5711fdeb904a6ee525c67d49c737eeb6177eae34707dfcf264",
+  "tables": [
+    {
+      "columns": [
+        {
+          "comment": null,
+          "data_type": "INTEGER",
+          "default": null,
+          "description": null,
+          "name": "id",
+          "nullable": false,
+          "ordinal": 1,
+          "precision": null,
+          "primary_key": true,
+          "profile": {
+            "distinct_count": {
+              "value": 1
+            }
+          },
+          "scale": null,
+          "sensitive": false
+        },
+        {
+          "comment": null,
+          "data_type": "VARCHAR(40)",
+          "default": null,
+          "description": "Name",
+          "name": "name",
+          "nullable": false,
+          "ordinal": 2,
+          "precision": null,
+          "primary_key": false,
+          "profile": {
+            "categorical_values": {
+              "value": [
+                {
+                  "frequency": 1,
+                  "value": "Ada"
+                }
+              ]
+            }
+          },
+          "scale": null,
+          "sensitive": false
+        },
+        {
+          "comment": null,
+          "data_type": "VARCHAR(20)",
+          "default": null,
+          "description": null,
+          "name": "ssn",
+          "nullable": false,
+          "ordinal": 3,
+          "precision": null,
+          "primary_key": false,
+          "profile": null,
+          "scale": null,
+          "sensitive": true
+        }
+      ],
+      "comment": null,
+      "constraints": [],
+      "description": "Customer records",
+      "foreign_keys": [],
+      "indexes": [],
+      "name": "customers",
+      "schema": "public"
+    }
+  ]
+}
