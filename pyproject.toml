@@ -1,10 +1,17 @@
 [project]
 name = "schema-kit"
 version = "0.1.0"
-description = "Add your description here"
+description = "Reproducible database schema discovery and enrichment"
 readme = "README.md"
 requires-python = ">=3.14"
-dependencies = []
+dependencies = [
+    "jsonschema>=4.25,<5",
+    "llama-index-core>=0.14.26,<0.15",
+    "llama-index-llms-openai-like>=0.5,<1",
+    "psycopg[binary]>=3.3.9,<4",
+    "pyyaml>=6,<7",
+    "sqlalchemy>=2.1.9,<2.2",
+]
 
 [project.scripts]
 schema-kit = "schema_kit:main"
@@ -15,5 +22,6 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
-    "pytest>=9.2.0",
+    "pytest>=9.2,<10",
+    "testcontainers[postgres]>=4.14,<5",
 ]
