@@ -1,0 +1,31 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+logs/
+
+# Virtual environments
+.venv
+
+# Test and tooling caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# secrets
+.env
+
+# data
+data/index/
+data/raw/*
+!data/raw/azraq-schema.sql
+!data/raw/azraq-relationships.yaml
+!data/raw/azraq.md
+
+# mac crap
+.DS_Store
